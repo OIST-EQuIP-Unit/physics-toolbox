@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>EQuIP · Physics toolbox</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--paper:#fff;--ink:#152340;--sub:#52627c;--line:#dce3ed;--faint:#f7f9fc;--accent:#3054ce;--wash:#ebf0ff;--danger:#ae293a;--grid:#d9e0ee;--shadow:0 2px 4px #14275405;--mono:Consolas,'Liberation Mono',monospace}
+:root.dark{color-scheme:dark;--bg:#0e1523;--paper:#151f32;--ink:#e6edff;--sub:#a6b6d2;--line:#303e56;--faint:#19263d;--accent:#95b2ff;--wash:#203461;--danger:#ff9f9f;--grid:#33435e;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}
+button:hover,a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.icon{width:18px;height:18px;flex:none}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.top,.title,.group,.heading,.actions,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{min-height:76px}
+.brand{font-size:19px;font-weight:650;letter-spacing:-.5px}
+.brand b{font-size:21px;letter-spacing:-.9px}
+.brand span{border-left:1px solid var(--line);padding-left:13px;font-weight:500;font-size:17px;color:var(--sub);letter-spacing:-.2px}
+.logo{width:38px;height:38px;color:var(--accent)}
+.actions{color:var(--sub);font-size:13px}
+.actions label{display:flex;align-items:center;gap:8px}
+.actions select,.outline{background:var(--paper);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 11px;font-weight:500;font-size:13px}
+.outline:hover,.copy:hover{background:var(--wash);color:var(--accent)}
+nav{display:flex;gap:clamp(16px,3vw,42px)}
+nav a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--sub);font-weight:550;position:relative;padding:14px 1px 16px;font-size:14px}
+nav a[aria-current]{color:var(--accent)}
+nav a[aria-current]:after{content:"";background:currentColor;height:3px;position:absolute;bottom:-1px;left:0;right:0;border-radius:3px}
+.title{margin:32px 0 23px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3vw,32px);letter-spacing:-1.1px;line-height:1.22;font-weight:650}
+.title p{margin-top:7px;color:var(--sub);font-size:14px}
+h2{font-size:17px;letter-spacing:-.35px;font-weight:620}
+.grid{display:grid;grid-template-columns:1.07fr 1fr;gap:22px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px 24px;box-shadow:var(--shadow);min-width:0}
+.sidebar{display:grid;gap:18px;min-width:0}
+.heading{margin-bottom:14px;gap:6px}
+.heading small,.small,footer{font-size:13px;color:var(--sub)}
+.row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.56fr) 30px;align-items:center;gap:10px;padding:10px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row label{font-size:14px;font-weight:500}
+.row label small{display:block;color:var(--sub);font-size:12px;font-weight:400}
+.field{display:flex;align-items:center;background:var(--faint);border:1px solid var(--line);border-radius:8px;min-width:0;min-height:44px}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--wash);background:var(--paper)}
+.field:has([aria-invalid=true]){border-color:var(--danger)}
+.field input{font:500 16px var(--mono);font-variant-numeric:tabular-nums;min-width:0;flex:1;background:none;padding:10px;border:0;width:100%;outline:none}
+.field select,.unit{border:0;background:none;color:var(--sub);font-size:13px;min-width:75px;padding:0 4px 0 9px;border-left:1px solid var(--line);height:26px;border-radius:0}
+.field select{color:var(--accent);font-weight:550}
+option{background:var(--paper);color:var(--ink)}
+.unit{display:flex;align-items:center;padding-left:11px}
+.copy{width:32px;height:36px;color:var(--sub);border-radius:6px}
+.copy .icon{width:16px;height:16px}
+.presets{border-top:1px solid var(--line);margin-top:9px;padding-top:15px;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.presets span{margin-right:4px}
+.presets button{border-radius:6px;background:var(--wash);padding:6px 10px;font-size:13px;color:var(--accent);font-weight:550}
+.presets button[aria-pressed=true],.presets button:hover{background:var(--accent);color:var(--paper)}
+#alert{color:var(--danger);font-size:14px}
+#alert:not(:empty){margin:9px 0}
+#metric{color:var(--accent);font:600 14px var(--mono);text-align:right}
+#plot{display:block;width:100%;overflow:visible;color:var(--sub);font-family:'Segoe UI',system-ui,sans-serif;font-size:12px}
+#plot.interactive{cursor:crosshair;touch-action:pan-y}
+#plot text{fill:currentColor}
+#caption{font-size:13px;color:var(--sub);line-height:1.5;margin-top:8px}
+.math{font:italic 19px/1.65 Cambria,'Times New Roman',serif;display:flex;gap:7px 26px;flex-wrap:wrap;margin:12px 0;color:var(--accent)}
+.math span{white-space:nowrap}
+.math sub,.math sup{font-size:70%}
+.math .roman{font-style:normal}
+.note{font-size:14px;color:var(--sub);line-height:1.6}
+footer{margin:30px 0;padding:17px 0;border-top:1px solid var(--line);flex-wrap:wrap;font-size:12px}
+footer div{display:flex;align-items:center;gap:7px}
+footer .icon{width:15px;height:15px}
+footer a{color:inherit;text-underline-offset:3px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:14px;padding:9px 16px;border-radius:8px;max-width:92%;width:max-content;box-shadow:var(--shadow);z-index:2}
+#toast:empty{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:1.12fr 1fr;gap:14px}.panel{padding:18px}.wrap{width:95%}.row{gap:5px}.row label{font-size:13px}.field input{font-size:15px;padding:8px}.field select,.unit{min-width:67px;padding-left:5px}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.wrap{width:min(680px,93%)}nav{justify-content:space-between;gap:6px}nav a{font-size:13px;gap:5px}.title{margin:24px 0 18px}.field input{font-size:16px}.row label{font-size:14px}.row{gap:8px}.sidebar{gap:14px}}
+@media(max-width:630px){.top{min-height:64px}.brand,.actions{gap:6px}.brand b{font-size:18px}.brand span{font-size:14px;padding-left:7px}.logo{width:29px;height:29px}.actions label span{display:none}.actions select,.outline{padding:0 8px}.title p{font-size:13px}.title{align-items:start}.title .outline{font-size:0;gap:0;flex:none}nav a{flex-direction:column;flex:1;text-align:center;font-size:12px;line-height:1.25;padding:10px 0;justify-content:flex-start;gap:6px}nav{gap:3px}.panel{padding:15px}.row{gap:6px;grid-template-columns:1fr 30px;padding:9px 0}.row label{grid-column:1 / -1}.row label small{display:inline;margin-left:8px}.field input{padding:10px}.field select,.unit{min-width:79px;padding-left:8px}.copy{height:44px}.heading{flex-wrap:wrap;margin-bottom:8px}.heading small{font-size:12px}.math{font-size:17px;column-gap:18px}h2{font-size:16px}.presets button{padding:8px 10px}.presets span{width:100%}.brand span{display:none}footer{margin-top:20px}}
+@media(min-width:631px){body.long .row{grid-template-columns:minmax(108px,1fr) minmax(278px,1.8fr) 30px}body.long .field input{font-size:14px}}
+@media(min-width:901px) and (max-width:1010px){body.long .grid{grid-template-columns:minmax(480px,1.3fr) 1fr}}
+@media(max-width:380px){body.long .field input:not(:focus){font-size:13px;padding:6px}body.long .field select,body.long .unit{min-width:60px;padding-left:3px}}
+@media print{nav,.actions,.outline,.copy,.presets,#toast{display:none}.grid{display:block}.panel{break-inside:avoid;margin-bottom:12px}.wrap{width:100%}}
+#modes table{border-collapse:collapse;width:100%;table-layout:fixed;font:14px/1.5 var(--mono);text-align:right}
+#modes td,#modes th{padding:8px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#modes th:first-child{width:12%;text-align:left}
+#modes th:last-child{width:32%}
+#modes thead th{font:500 13px 'Segoe UI',system-ui,sans-serif;color:var(--sub)}
+#modes tbody th{color:var(--accent)}
+#modeStatus{margin-top:11px}
+.warn{color:var(--danger)}
+.trapTarget .field{background:var(--wash)}
+#model{margin-top:12px;color:var(--sub);font-size:13px}
+#model summary{cursor:pointer;color:var(--accent);font-weight:550}
+#model p{margin:9px 0}
+#model a{color:var(--accent)}
+#model .math{font-size:17px;gap:0;display:block}
+@media(max-width:800px){nav a{flex-direction:column;gap:4px;justify-content:start;text-align:center}nav{gap:8px}}
+@media(max-width:485px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}nav a{flex-direction:row;justify-content:center;align-items:center;gap:4px;font-size:12px}nav .icon{width:15px;height:15px}#modes table{font-size:12px}#modes thead th{font-size:12px}}
+@media(max-width:385px){nav .icon{display:none}}
+#modes{container-type:inline-size}
+@container (max-width:418px){
+ #modes table{font-size:13px}
+ #modes table,#modes tbody{display:block}
+ #modes thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #modes tbody tr{display:grid;grid-template-columns:14% 86%;padding:8px 0;border-bottom:1px solid var(--line)}
+ #modes tbody tr th:first-child{width:auto;grid-row:1/4;align-self:center;border:0;font-size:16px}
+ #modes tbody tr td{display:flex;justify-content:space-between;padding:2px 0;border:0}
+ #modes tbody td::before{color:var(--sub);font:13px 'Segoe UI',system-ui,sans-serif;content:attr(data-name)}
+}
+@container (min-width:419px){
+ body.long #modes table{font-size:12px}
+ body.long #modes th:first-child{width:8%}
+ body.long #modes th:last-child{width:24%}
+}
+#bandControls{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+#bandControls label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:500}
+#symmetry{border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--accent);background:var(--faint)}
+#held{margin:9px 0 0}
+#intro a{color:var(--accent);text-underline-offset:3px}
+@media(min-width:801px) and (max-width:1070px){nav{justify-content:space-between;gap:8px}nav a{gap:5px;font-size:13px}}
+@media(max-width:640px){nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px}nav a{flex:0 0 24%;padding:10px 0;flex-direction:row;align-items:center;justify-content:center;gap:4px;font-size:12px}nav .icon{display:none}}
+@media(max-width:420px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{padding:7px 0}nav a:last-child{grid-column:2}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top">
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M2 20C10 20 9 4 16 4S24 36 30 36Q35 36 38 20"/><path opacity=".55" d="M2 20C10 20 9 36 16 36S24 4 30 4Q35 4 38 20"/><circle cx="23" cy="20" r="3.6" fill="currentColor" stroke="none"/></svg><b>EQuIP</b><span>Physics toolbox</span></div>
+<div class="actions"><label><span>Precision</span><select id="precision" aria-label="Displayed significant digits"><option value="5">5 digits</option><option value="8" selected>8 digits</option><option value="11">11 digits</option><option value="14">14 digits</option></select></label><button class="outline" id="theme" aria-label="Toggle color theme"></button></div>
+</div>
+<nav aria-label="Calculators"></nav>
+</div></header>
+<main class="wrap">
+<div class="title"><div><h1 id="title"></h1><p id="intro"></p></div><button class="outline" id="reset" title="Reset this calculator" aria-label="Reset this calculator"></button></div>
+<noscript>Please enable JavaScript to use the calculators.</noscript>
+<div class="grid">
+<section class="panel">
+<div class="heading"><h2 id="group"></h2><small>Edit any value</small></div>
+<div id="rows"></div><p id="alert" role="alert"></p>
+<div id="bandControls" hidden>
+<label>Symmetric in <select id="symmetry"><option value="wl">Wavelength</option><option value="f">Frequency</option></select></label>
+<p class="small" id="held"></p>
+</div>
+<div class="presets" id="presets"></div>
+</section>
+<div class="sidebar">
+<section class="panel" id="modes" hidden>
+<h2>Mathieu parameters &amp; secular frequencies</h2>
+<table aria-label="Mathieu parameters and secular frequencies">
+<thead><tr><th>Axis</th><th>q</th><th>a</th><th>ν (MHz)</th></tr></thead>
+<tbody id="modeRows"></tbody></table>
+<p id="modeStatus" class="small" role="status"></p>
+</section>
+<section class="panel">
+<div class="heading"><h2 id="chartName"></h2><span id="metric" aria-live="polite"></span></div>
+<svg id="plot" role="img" aria-labelledby="chartName caption"></svg>
+<p id="caption"></p>
+</section>
+<section class="panel"><h2>Equations &amp; assumptions</h2><div class="math" id="math"></div><p class="note" id="note"></p>
+<details id="model" hidden>
+<summary>Potential, sign convention &amp; solver</summary>
+<p>Aligned quadrupoles with an ideal RF null along z. Let τ = Ωt / 2. The x direction uses the plus sign for the radial DC term.</p>
+<div class="math">Φ = g(U + V cos Ωt)(x² − y²) / (2r₀²)<br> + κU<sub>z</sub>(2z² − x² − y²) / (2z₀²)</div>
+<div class="math">u″ + (a + 2q cos 2τ)u = 0</div>
+<p>The opposite RF phase reverses both q signs. The axial RF parameter is zero. Changing aₓ holds the endcap voltage fixed, so aᵧ changes too.</p>
+<p>For |q| ≤ 2, the radial frequencies use the first Mathieu band and a numerical Floquet exponent β, with ν = β f<sub>RF</sub> / 2. Higher bands are not evaluated. For small |a| and |q|, β ≈ √(a + q²/2). Axial motion is purely harmonic for positive a<sub>z</sub>.</p>
+<p><a href="https://arxiv.org/pdf/2012.12766#page=7" target="_blank" rel="noopener noreferrer">Linear trap model, Supplement Eqs. 1–3</a> · <a href="https://dlmf.nist.gov/28.2" target="_blank" rel="noopener noreferrer">NIST Mathieu functions</a></p>
+</details></section>
+</div>
+</div>
+<footer><div id="local"></div><span>SI constants · <a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener noreferrer">NIST / CODATA 2022</a></span></footer>
+</main>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+ spectrum:'M2 12h2c3 0 3-8 6-8s3 16 6 16 3-8 6-8',
+ bandwidth:'M3 4v16M21 4v16M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4',
+ cavity:'M4 3Q8 12 4 21 M20 3Q16 12 20 21 M2 12H22 M9 9l6 6 M9 15l6-6',
+ beam:'M2 4Q12 20 22 4 M2 20Q12 4 22 20 M2 12H22',
+ trap:'M3 3h5v5H3zM16 3h5v5h-5zM3 16h5v5H3zM16 16h5v5h-5zM14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+ ion:'M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2 M8 12H16 M12 8V16',
+ rf:'M14 2L4 14H11L10 22L20 9H13Z',
+ copy:'M9 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z M16 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2',
+ reset:'M3 4v6h6 M3 10a9 9 0 1 1 1 8',
+ moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+ sun:'M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ lock:'M5 10h14v11H5Z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3'
+};
+function icon(key){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>'}
+const {PI:pi,sqrt,log10,exp,sin,cos,log1p,expm1,asin,asinh,sinh,abs}=Math;
+const c=299792458,h=6.62607015e-34,e=1.602176634e-19,kB=1.380649e-23,u=1.66053906892e-27,hbar=h/(2*pi);
+const freq={THz:1e12,GHz:1e9,MHz:1e6,kHz:1e3,Hz:1},length={nm:1e-9,'µm':1e-6,mm:1e-3,cm:1e-2,m:1},time={ps:1e-12,ns:1e-9,'µs':1e-6,ms:1e-3,s:1},power={mW:1e-3,W:1,'µW':1e-6,nW:1e-9,pW:1e-12},volt={V:1,mV:1e-3,'µV':1e-6},one={'':1};
+// Each row specifies its SI conversion factors, initial unit and label.
+const row=(id,label,units=one,unit=Object.keys(units)[0],detail='')=>({id,label,units,unit,detail});
+const wave=row('wl','Vacuum wavelength',length),mass=row('mass','Ion mass',{u:u,kg:1});
+function requireValue(ok,message){if(!ok)throw Error(message)}
+function airyLoss(F){return -expm1(-4*asinh(sin(pi/(2*F))))}
+function finesse(loss){
+ const a=sinh(-log1p(-loss)/4);
+ requireValue(loss<1 && a<=1+1e-12,'Loss is too high for a half-maximum linewidth. Use at most 97.05627%.');
+ return pi/(2*asin(Math.min(1,a)));
+}
+// Store only independent physical parameters. A unit switch never changes them.
+// Linear Paul trap. RF and radial DC are pair-to-pair voltages.
+// Phi = [g(U+V cos Omega t)(x²-y²)/r0² + kUz(2z²-x²-y²)/z0²]/2.
+function trapScale(s){
+ const K=s.Z*e/(s.mass*(2*pi*s.drive)**2);
+ return {B:2*K*s.g/s.radius**2,C:4*K*s.kappa/s.z0**2}
+}
+function trapValues(s){
+ const {B,C}=trapScale(s),q=B*s.V,d=2*B*s.U,offset=-C*s.end;
+ return {...s,q,d,offset,ax:offset+d,ay:offset-d,az:-2*offset}
+}
+// The lowest eigenvalue of the Fourier matrix for a Floquet exponent beta
+// has diagonal (2n+beta)^2 and off-diagonal q. Eliminate both outer tails
+// toward n=0. A nonpositive pivot puts a at or above the lowest eigenvalue.
+function belowBand(a,q,beta){
+ if(q===0)return a<beta*beta;
+ let left=0,right=0;
+ for(let n=14;n>=1;n--){
+  const L=(2*n-beta)**2-a-left,R=(2*n+beta)**2-a-right;
+  if(L<=0||R<=0)return false;
+  left=q*q/L;right=q*q/R;
+ }
+ return beta*beta-a-left-right>0
+}
+function bandEdge(q,beta){
+ if(!q)return beta*beta;
+ let lo=beta*beta-2*q,hi=beta*beta;
+ for(let i=0;i<56;i++){
+  let m=(lo+hi)/2;
+  if(belowBand(m,q,beta))lo=m;else hi=m;
+ }
+ return (lo+hi)/2
+}
+function radialMode(a,q,f){
+ if(q>2)return 'Out of range';
+ const lo=bandEdge(q,0),hi=bandEdge(q,1);
+ const near=k=>abs(a-k)<=2e-13*Math.max(abs(k),abs(a),1e-28);
+ if(near(lo)||near(hi))return 'Boundary';
+ if(a<lo||a>hi)return 'Outside band';
+ let l=0,r=1;
+ for(let j=0;j<60;j++){
+  const m=(l+r)/2;
+  if(belowBand(a,q,m))r=m;else l=m
+ }
+ return f*(l+r)/4
+}
+function showTrap(v){
+ const mx=radialMode(v.ax,v.q,v.drive),my=radialMode(v.ay,v.q,v.drive);
+ const mz=v.az>0?v.drive*sqrt(v.az)/2:v.az===0?'Free':'Defocusing';
+ const ok=typeof mx==='number'&&typeof my==='number';
+ const format=x=>typeof x==='string'?x:fmt(x/1e6,Math.min(precision,9));
+ const rows=[['x',v.q,v.ax,mx],['y',-v.q,v.ay,my],['z',0,v.az,mz]];
+ $('modeRows').innerHTML=rows.map(([axis,q,a,f])=>'<tr><th scope="row">'+axis+'</th><td data-name="q">'+fmt(q,precision)+'</td><td data-name="a">'+fmt(a,precision)+'</td><td data-name="ν (MHz)">'+format(f)+'</td></tr>').join('');
+ $('modeStatus').textContent=v.q>2?'Radial solver limited to |q| ≤ 2.':!ok?'One or both radial modes lie outside the open first stability band.':v.az<=0?'Both radial modes are stable. There is no axial confinement.':'Both radial modes are in the first stability band. Axial confinement is positive.';
+ $('modeStatus').classList.toggle('warn',!ok||v.az<=0);
+}
+const trapMap=Array.from({length:221},(_,i)=>[i/200,bandEdge(i/200,0),bandEdge(i/200,1)]);
+// Widths are full edge-to-edge intervals. The center is the midpoint
+// in one chosen coordinate. Use ratios to avoid subtracting optical carriers.
+function bandValues({wl,anchor,width,sym}){
+ const f=c/wl,waveSym=sym==='wl';
+ const center=waveSym?wl:f,other=waveSym?f:wl;
+ const direct=anchor===(waveSym?'dw':'df');
+ const ratio=width/(direct?center:other);
+ // Solve y=x/(1-x²/4) for x using its rationalized positive root.
+ const x=direct?ratio:2*(ratio/(1+Math.hypot(1,ratio)));
+ const h=x/2;
+ requireValue(Number.isFinite(h)&&h<1, 'The band must have two positive edges. Reduce the width or adjust the center.');
+ const opposite=direct?other*x/((1-h)*(1+h)):width;
+ const primary=direct?width:center*x;
+ const dw=waveSym?primary:opposite,df=waveSym?opposite:primary;
+ const low=waveSym?wl*(1-h):wl/(1+h),high=waveSym?wl*(1+h):wl/(1-h);
+ return {wl,f,dw,df,low,high,h,waveSym,anchor,sym};
+}
+const tools={
+ spectrum:{
+  tab:'Spectrum',title:'Frequency & wavelength',group:'Photon quantities',chart:'Optical spectrum',
+  intro:'Convert a vacuum wavelength or frequency into equivalent photon quantities.',
+  start:{wl:729e-9},rows:[wave,row('f','Frequency',freq),row('wn','Wavenumber',{'cm⁻¹':100,'m⁻¹':1}),row('E','Photon energy',{eV:e,meV:1e-3*e,J:1,zJ:1e-21}),row('T','Equivalent temperature',{K:1,mK:1e-3,'µK':1e-6}),row('period','Optical period',{fs:1e-15,...time})],
+  preset:['Wavelength (nm)','wl',1e-9,[397,493,729,854,866,1762]],
+  change(s,i,x){s.wl=({wl:x,f:c/x,wn:1/x,E:h*c/x,T:h*c/(x*kB),period:c*x})[i]},
+  values({wl}){let f=c/wl;return {wl,f,wn:1/wl,E:h*f,T:h*f/kB,period:1/f}},
+  eq:['ν = c / λ','E = hν = k<sub>B</sub>T','σ = 1 / λ','P = 1 / ν'],
+  note:'Frequency is in cycles per second. The equivalent temperature is the photon energy divided by the Boltzmann constant. P denotes one optical period.'
+ },
+ bandwidth:{
+  tab:'Bandwidth',title:'Optical bandwidth',group:'Center & full width',chart:'Band edges',
+  intro:'Set the center, then enter either bandwidth. Changing the center keeps the last width you entered fixed.',
+  start:{wl:850e-9,anchor:'dw',width:1e-9,sym:'wl'},
+  rows:[row('wl','Center wavelength',length,'nm','Vacuum'),row('f','Center frequency',freq,'THz'),
+        row('dw','Wavelength width Δλ',{nm:1e-9,pm:1e-12,fm:1e-15,am:1e-18,'µm':1e-6,mm:1e-3,m:1},'nm'),
+        row('df','Frequency width Δν',freq,'GHz')],
+  preset:['Center (nm)','wl',1e-9,[397,493,729,850,854,866,1550,1762]],
+  change(s,i,x){
+   if(i==='wl'||i==='f')s.wl=i==='wl'?x:c/x;
+   else {s.anchor=i;s.width=x}
+  },
+  values:bandValues,eq:[],note:''
+ },
+ cavity:{
+  tab:'Optical cavity',title:'Optical cavity',group:'Cavity parameters',chart:'Cavity transmission',
+  intro:'Convert finesse to total round-trip loss. Set the length to calculate linewidth and ring-down time.',
+  start:{L:.01,F:1e5},rows:[row('F','Finesse'),row('loss','Round-trip loss',{ppm:1e-6,'%':.01,fraction:1},'ppm','Total power loss'),row('L','Cavity length',length,'mm'),row('fsr','Free spectral range',freq,'GHz'),row('width','Linewidth',freq,'kHz','Power FWHM'),row('tau','Ring-down time',time,'µs','Power 1/e lifetime')],
+  preset:['Finesse','F',1,[1000,10000,50000,100000,500000]],
+  change(s,i,x){
+   const fsr=c/(2*s.L);
+   if(i==='L')s.L=x;
+   if(i==='fsr')s.L=c/(2*x);
+   if(i==='F')s.F=x;
+   if(i==='loss')s.F=finesse(x);
+   if(i==='width')s.F=fsr/x;
+   if(i==='tau')s.F=finesse(-expm1(-1/(fsr*x)));
+   requireValue(s.F>=1,'Finesse must be at least 1. The linewidth cannot exceed the free spectral range.');
+  },
+  values({L,F}){let fsr=c/(2*L),loss=airyLoss(F);return {L,F,loss,fsr,width:fsr/F,tau:-1/(fsr*log1p(-loss))}},
+  eq:['FSR = c / (2L)','ℱ = FSR / Δν','ℓ ≈ 2π / ℱ','τ = −1 / [FSR · ln(1 − ℓ)]'],
+  note:'Linear vacuum cavity. Loss ℓ includes both mirror transmissions, absorption, scattering and other losses. The calculator uses the exact Airy linewidth, with ℓ = 1 − exp[−4 asinh(sin(π / (2ℱ)))]. The approximation shown applies at high finesse. Changing length or FSR holds finesse fixed.'
+ },
+ beam:{
+  tab:'Gaussian beam',title:'Gaussian beam',group:'Beam parameters',chart:'Beam envelope',
+  intro:'Calculate the waist, Rayleigh range, far-field divergence and on-axis intensity.',
+  start:{wl:729e-9,w:25e-6,p:.01},rows:[wave,row('w','Waist radius',length,'µm','1/e² intensity'),row('z','Rayleigh range',length,'mm'),row('theta','Half-divergence',{mrad:1e-3,rad:1,'°':pi/180}),row('p','Beam power',power),row('I','Peak intensity',{'W/cm²':1e4,'kW/cm²':1e7,'W/m²':1,'MW/m²':1e6})],
+  preset:['Waist (µm)','w',1e-6,[2,5,10,25,50,100]],
+  change(s,i,x){
+   if(i==='z')s.w=sqrt(s.wl*x/pi);
+   else if(i==='theta')s.w=s.wl/(pi*x);
+   else if(i==='I')s.p=x*pi*s.w*s.w/2;
+   else s[i]=x;
+  },
+  values({wl,w,p}){return {wl,w,p,z:pi*w*w/wl,theta:wl/(pi*w),I:2*p/(pi*w*w)}},
+  eq:['z<sub>R</sub> = πw₀² / λ','θ = λ / (πw₀)','I₀ = 2P / (πw₀²)'],
+  note:'Ideal paraxial TEM₀₀ beam in vacuum (M² = 1). The waist is a radius, and the divergence is a half-angle. Editing the range or divergence changes the waist. Editing intensity changes the optical power.'
+ },
+ trap:{
+  tab:'Ion trap',title:'Linear Paul trap',group:'Drive & geometry',chart:'Radial stability',
+  intro:'Enter electrode voltages to find a and q, or edit qₓ and aₓ to solve for the RF and radial DC voltages.',
+  start:{mass:40*u,Z:1,drive:30e6,V:125,U:0,end:5,radius:250e-6,z0:1e-3,g:1,kappa:.15},
+  rows:[
+   row('V','RF voltage V',{'V peak':1,'V p-p':.5,'V rms':sqrt(2)},'V peak','Between rod pairs'),
+   row('U','Radial DC bias U',volt,'V','x pair minus y pair'),
+   row('end','Endcap DC',volt,'V','Common axial bias'),
+   row('drive','RF frequency',freq,'MHz','Ω / 2π'),
+   row('q','Mathieu qₓ',one,'','Sets RF amplitude'),
+   row('ax','Mathieu aₓ',one,'','Sets radial DC bias'),
+   mass,row('Z','Charge state Z',{'e':1}),
+   row('radius','Radial scale r₀',length,'µm','Axis to electrode'),
+   row('g','Radial factor g',one,'','RF and radial DC'),
+   row('z0','Axial scale z₀',length,'mm','Center to endcap'),
+   row('kappa','Endcap factor κ')
+  ],
+  preset:['Nominal mass (u)','mass',u,[9,24,40,88,138,171]],
+  change(s,i,x){
+   if(i==='Z')requireValue(Number.isSafeInteger(x)&&x>0,'Enter a positive integer charge state.');
+   if(i==='V'||i==='q')requireValue(x>=0,'Use a nonnegative RF amplitude or qₓ.');
+   const {B,C}=trapScale(s);
+   if(i==='q')s.V=x/B;
+   else if(i==='ax')s.U=(x+C*s.end)/(2*B);
+   else s[i]=x;
+  },
+  values:trapValues,
+  eq:['Q = Ze','K = Q / (mΩ²)','qₓ = −qᵧ = 2KgV / r₀²','a<sub>z</sub> = 8KκU<sub>z</sub> / z₀²','aₓ,ᵧ = −a<sub>z</sub> / 2 ± 4KgU / r₀²'],
+  note:'The RF voltage is the peak difference between the x and y rod pairs after unit conversion. For a balanced ±V₀ drive, enter 2V₀ peak. Both endcaps share the same DC bias. The example geometry is illustrative. Use factors from your simulated or measured quadrupole curvatures.'
+ },
+ ion:{
+  tab:'Ion motion',title:'Single-ion motion',group:'Motional parameters',chart:'Ground-state density',
+  intro:'Calculate the ground-state spread, Lamb–Dicke parameter and single-photon recoil.',
+  start:{mass:40*u,f:1e6,wl:729e-9,angle:0},
+  rows:[mass,row('f','Secular frequency',freq,'MHz'),wave,row('angle','Beam angle',{'°':pi/180,rad:1},'°','Relative to mode axis'),row('x0','Ground-state rms',length,'nm'),row('eta','Lamb–Dicke |η|'),row('rec','Recoil frequency',freq,'kHz','Full photon momentum')],
+  preset:['Nominal mass (u)','mass',u,[9,24,40,88,138,171]],
+  change(s,i,x){
+   if(i==='angle')requireValue(x<=pi,'Use a beam angle between 0° and 180°.');
+   if(i==='x0')s.f=hbar/(4*pi*s.mass*x*x);
+   else if(i==='eta'){
+    const a=abs(cos(s.angle));
+    requireValue(a>1e-14,'At 90° the projection vanishes. Change the angle first.');
+    s.f=h*(a/x)**2/(2*s.mass*s.wl**2);
+   }else if(i==='rec')s.wl=sqrt(h/(2*s.mass*x));
+   else s[i]=x;
+  },
+  values({mass,f,wl,angle}){
+   let x0=sqrt(hbar/(4*pi*mass*f)),a=abs(cos(angle));
+   return {mass,f,wl,angle,x0,eta:2*pi*x0/wl*(a<1e-14?0:a),rec:h/(2*mass*wl**2)}
+  },
+  eq:['ω = 2πν','x₀ = √[ℏ / (2mω)]','|η| = 2πx₀ |cos θ| / λ','ν<sub>r</sub> = h / (2mλ²)'],
+  note:'One harmonic mode of a single ion. Mass presets use integer mass numbers. Enter the ion mass in u for greater accuracy. Editing x₀ or |η| changes the trap frequency. Recoil uses the full photon momentum and sets the wavelength when edited.'
+ },
+ rf:{
+  tab:'RF power',title:'RF power & voltage',group:'Signal parameters',chart:'Voltage across the load',
+  intro:'Convert delivered power, dBm and sinusoidal voltages for a resistive load.',
+  start:{R:50,p:.001},rows:[row('db','Power level',{dBm:1}),row('p','Average power',power),row('rms','RMS voltage',volt),row('pk','Peak voltage',volt),row('pp','Peak-to-peak voltage',volt),row('R','Load resistance',{'Ω':1,'kΩ':1e3})],
+  preset:['Power (dBm)','db',1,[-30,-10,0,10,20,30]],
+  change(s,i,x){if(i==='R')s.R=x;else s.p=({p:x,db:1e-3*10**(x/10),rms:x*x/s.R,pk:x*x/(2*s.R),pp:x*x/(8*s.R)})[i]},
+  values({p,R}){let rms=sqrt(p*R),pk=sqrt(2)*rms;return {R,p,rms,pk,pp:2*pk,db:10*log10(p/.001)}},
+  eq:['P = V<sub>rms</sub>² / R','V<sub>pp</sub> = 2√2 V<sub>rms</sub>','P<sub>dBm</sub> = 10 log₁₀(P / 1 mW)'],
+  note:'Single sinusoid with zero DC offset. Voltages refer to the actual load. Changing resistance holds delivered power fixed. The open-circuit voltage of a matched source is twice its matched-load voltage.'
+ }
+};
+const states={};
+for(const [key,t] of Object.entries(tools)){
+ states[key]={params:{...t.start},units:Object.fromEntries(t.rows.map(r=>[r.id,r.unit]))};
+ const link=document.createElement('a');
+ link.href='#'+key;link.innerHTML=icon(key)+t.tab;
+ document.querySelector('nav').append(link);
+}
+let key,t,state,invalid=null,precision=8,toastTimer,drag=null;
+function fmt(x,d=precision){
+ if(x===0)return '0';
+ const y=Number(x.toPrecision(d));
+ return abs(y)>=1e10||abs(y)<1e-4?y.toExponential().replace('e+','e'):String(y)
+}
+function notify(message){$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',1900)}
+function factor(r){return r.units[state.units[r.id]]}
+function render(except=''){
+ document.body.classList.toggle('long',precision>8);
+ const v=t.values(state.params);
+ if(key==='bandwidth'){bandInfo(v);$('symmetry').disabled=!!invalid}
+ for(const r of t.rows){
+  let el=$('v-'+r.id);
+  if(r.id!==except)el.value=invalid?'':fmt(v[r.id]/factor(r));
+  el.setAttribute('aria-invalid',String(invalid===r.id));
+ }
+ document.querySelectorAll('#presets button').forEach((b,i)=>{
+  const setting=t.preset[3][i];
+  b.setAttribute('aria-pressed',String(!invalid&&abs(v[t.preset[1]]/t.preset[2]-setting)<1e-10*Math.max(1,abs(setting))))
+ });
+ if(invalid){
+  if(key==='trap'){$('modeRows').replaceChildren();$('modeStatus').textContent='Check the highlighted input.'}
+  $('plot').innerHTML='';$('plot').classList.remove('interactive');$('metric').textContent='';$('caption').textContent='Enter a valid value to update the plot.';drag=null;
+ }else draw(v);
+}
+function change(id,x,fromInput=false){
+ const s={...state.params};
+ try{
+  requireValue(Number.isFinite(x),'Enter a number, for example 729 or 7.29e2.');
+  if(id==='angle')requireValue(x>=0,'Use a beam angle from 0° to 180°.');
+  else if(key==='bandwidth'&&(id==='dw'||id==='df'))requireValue(x>=0,'Use a nonnegative full width.');
+  else if(id!=='db' && !(key==='trap'&&['ax','U','end','V','q'].includes(id)))requireValue(x>0,'Enter a value greater than zero.');
+  t.change(s,id,x);
+  const v=t.values(s);
+  requireValue(t.rows.every(r=>Number.isFinite(v[r.id])&&abs(v[r.id])<1e100&&(key==='trap'||(key==='bandwidth'&&(r.id==='dw'||r.id==='df')&&v[r.id]===0)||r.id==='db'||r.id==='angle'||r.id==='eta'||v[r.id]>1e-100)),'Value is outside the supported numerical range.');
+  state.params=s;invalid=null;$('alert').textContent='';
+ }catch(err){invalid=id;$('alert').textContent=err.message}
+ render(fromInput?id:'');
+}
+function edit(r,el){
+ const raw=el.value.trim().replace(/−/g,'-');
+ const x=/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)?Number(raw):NaN;
+ change(r.id,x*factor(r),true);
+}
+async function copy(el){
+ if(!el.value ||invalid)return notify('Enter a valid value first.');
+ const value=el.value;
+ try{await navigator.clipboard.writeText(value)}
+ catch{el.focus();el.select();if(!document.execCommand('copy'))return notify('Press Ctrl+C or ⌘C to copy.')}
+ notify('Copied '+value)
+}
+function bandInfo(v){
+ $('symmetry').value=v.sym;
+ const held=v.anchor==='dw'?'Δλ':'Δν';
+ $('held').textContent=held+' stays fixed when the center changes.';
+ const formula=v.waveSym?'Δν = c Δλ / [λ₀² − (Δλ / 2)²]':'Δλ = c Δν / [ν₀² − (Δν / 2)²]';
+ $('math').innerHTML='<span>ν₀ = c / λ₀</span><span>'+formula+'</span>';
+ $('note').textContent=(v.waveSym?'The wavelength edges are λ₀ ± Δλ/2. Their frequencies are generally asymmetric about ν₀.':'The frequency edges are ν₀ ± Δν/2. Their wavelengths are generally asymmetric about λ₀.')+' Widths refer to the same two spectral edges. For a narrow band, Δν ≈ c Δλ / λ₀².';
+}
+$('symmetry').onchange=()=>{
+ const next={...state.params,sym:$('symmetry').value};
+ try{
+  const check=bandValues(next);
+  requireValue([check.df,check.dw].every(x=>Number.isFinite(x)&&x<1e100),'Width outside the supported range.');
+  state.params=next;invalid=null;$('alert').textContent='';render()
+ }catch(error){$('symmetry').value=state.params.sym;notify(error.message)}
+};
+function mount(){
+ key=location.hash.slice(1);if(!Object.hasOwn(tools,key))key='spectrum';
+ t=tools[key];state=states[key];invalid=null;$('alert').textContent='';
+ document.title=t.title+' · EQuIP Physics toolbox';
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ for(let id of ['title','group','intro','note'])$(id).textContent=t[id];
+ $('chartName').textContent=t.chart;
+ $('bandControls').hidden=key!=='bandwidth';
+ if(key==='spectrum')$('intro').insertAdjacentHTML('beforeend',' <a href="#bandwidth">Convert bandwidth</a>');
+ $('modes').hidden=$('model').hidden=key!=='trap';
+ $('math').innerHTML=t.eq.map(s=>'<span>'+s+'</span>').join('');
+ $('rows').replaceChildren();
+ for(const r of t.rows){
+  const box=document.createElement('div');box.className='row';
+  if(key==='trap'&&['ax','q'].includes(r.id))box.classList.add('trapTarget');
+  if(key==='bandwidth'&&['dw','df'].includes(r.id))box.classList.add('trapTarget');
+  const units=Object.keys(r.units);
+  box.innerHTML='<label for="v-'+r.id+'">'+r.label+(r.detail?'<small>'+r.detail+'</small>':'')+'</label><div class="field"><input autocomplete="off" spellcheck="false" aria-describedby="alert" id="v-'+r.id+'" type="text" inputmode="'+(['db','U','ax','end'].includes(r.id)?'text':'decimal')+'"></div><button class="copy" title="Copy number" aria-label="Copy '+r.label+'">'+icon('copy')+'</button>';
+  const el=box.querySelector('input'),field=box.querySelector('.field');
+  if(units.length>1){
+   const sel=document.createElement('select');sel.setAttribute('aria-label',r.label+' unit');
+   for(const unit of units)sel.add(new Option(unit,unit));
+   sel.value=state.units[r.id];sel.addEventListener('change',()=>{
+    state.units[r.id]=sel.value;
+    if(invalid===r.id)edit(r,el);else render(invalid)
+   });
+   field.append(sel)
+  }else if(units[0]){
+   const label=document.createElement('span');label.className='unit';label.textContent=units[0];field.append(label)
+  }
+  el.addEventListener('input',()=>edit(r,el));
+  el.addEventListener('keydown',ev=>{
+   if(ev.key==='Enter'&&!invalid)el.blur();
+   if(ev.key==='Escape'){invalid=null;$('alert').textContent='';render();el.select()}
+  });
+  el.addEventListener('blur',()=>{if(!invalid)render()});
+  box.querySelector('button').onclick=()=>copy(el);$('rows').append(box)
+ }
+ const [title,id,scale,nums]=t.preset;
+ $('presets').innerHTML='<span class="small">'+title+'</span>';
+ nums.forEach(n=>{let b=document.createElement('button');b.textContent=n.toLocaleString('en-US');b.onclick=()=>change(id,n*scale);$('presets').append(b)});
+ render();
+}
+$('precision').onchange=()=>{precision=Number($('precision').value);render(invalid)};
+$('reset').innerHTML=icon('reset')+'Reset';
+$('reset').onclick=()=>{state.params={...t.start};for(const r of t.rows)state.units[r.id]=r.unit;mount();notify('Calculator reset')};
+$('local').innerHTML=icon('lock')+'All calculations run in this browser.';
+function theme(dark){
+ document.documentElement.classList.toggle('dark',dark);
+ $('theme').innerHTML=icon(dark?'sun':'moon');$('theme').title=dark?'Light mode':'Dark mode';
+}
+theme(matchMedia('(prefers-color-scheme: dark)').matches);
+$('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
+
+// All charts use physical units on their axes. A fixed spectral window keeps
+// the wavelength scale steady while the user moves the cursor.
+const plot=$('plot');
+function draw(v){
+ const W=Math.max(268,Math.round(plot.getBoundingClientRect().width)), H=226;
+ plot.setAttribute('viewBox','0 0 '+W+' '+H);
+ const l=W<370?52:62,r=W-15,b=H-44,top=31;
+ const blue='var(--accent)',grid='var(--grid)';
+ let out='',X,Y,metric,caption;
+ drag=null;
+ const label=(x,y,s,anchor='middle',extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" '+extra+'>'+s+'</text>';
+ const line=(x,y,x2,y2,color=grid,dash='',sw=1)=>'<path d="M'+x+' '+y+'L'+x2+' '+y2+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-dasharray="'+dash+'"/>';
+ const dot=(x,y)=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5.5" fill="'+blue+'" stroke="var(--paper)" stroke-width="2"/>';
+ function axes(xlo,xhi,ylo,yhi,xt,yt,xname,yname){
+  X=x=>l+(r-l)*(x-xlo)/(xhi-xlo);Y=y=>b-(b-top)*(y-ylo)/(yhi-ylo);
+  out+=label(l,15,yname,'start')+label((r+l)/2,H-2,xname);
+  for(let x of xt)out+=line(X(x),top,X(x),b,grid,'3 4')+label(X(x),b+18,fmt(x,4),x===xhi?'end':x===xlo?'start':'middle');
+  for(let y of yt)out+=line(l,Y(y),r,Y(y))+label(l-8,Y(y)+4,fmt(y,4),'end');
+  out+=line(l,b,r,b)+line(l,top,l,b);
+ }
+ function curve(fn,lo,hi,fill=true){
+  let p='';
+  for(let i=0;i<=320;i++){const x=lo+(hi-lo)*i/320;p+=(i?'L':'M')+X(x).toFixed(2)+' '+Y(fn(x)).toFixed(2)}
+  if(fill)out+='<path fill="'+blue+'" opacity=".08" d="'+p+'L'+X(hi)+' '+Y(0)+'L'+X(lo)+' '+Y(0)+'Z"/>';
+  out+='<path stroke="'+blue+'" stroke-width="2.4" fill="none" stroke-linejoin="round" d="'+p+'"/>';
+ }
+ function quantity(n,map){const list=Object.entries(map).sort((a,b)=>b[1]-a[1]);return list.find(([k,s])=>n>=s*.999999999999)||list.at(-1)}
+ function nice(n,map){const [name,f]=quantity(n,map);return fmt(n/f,5)+' '+name}
+ if(key==='bandwidth'){
+  const {wl,f,dw,df,low,high,h,waveSym}=v;
+  const left=13,right=W-13;
+  const centerW=left+(right-left)*(waveSym ? .5:(1-h)/2);
+  const centerF=left+(right-left)*(waveSym?(1+h)/2:.5);
+  const unitW=state.units.wl,unitF=state.units.f;
+  const a=low/length[unitW],d=high/length[unitW],p=(c/low)/freq[unitF],s=(c/high)/freq[unitF];
+  const digits=W<345?11:14;
+  const n=Math.min(digits,Math.max(precision,8,Math.ceil(-log10(Math.max(1e-15,h)))+3));
+  function span(y,title,start,end,center){
+   out+=label(2,y-21,title,'start','style="font-weight:600;fill:var(--ink);font-size:13px"');
+   out+=line(left,y,right,y,blue,'',2);
+   for(const edge of [left,right])out+=line(edge,y-7,edge,y+7,blue,'',2);
+   out+='<circle cx="'+center+'" cy="'+y+'" r="5" fill="'+blue+'" stroke="var(--paper)" stroke-width="1.5"/>';
+   out+=label(2,y+24,fmt(start,n),'start')+label(W-2,y+24,fmt(end,n),'end');
+  }
+  out+='<path d="M'+left+' 54 H'+right+' V161 H'+left+' Z" fill="'+blue+'" opacity=".055"/>';
+  out+=line(centerW,54,centerF,161,blue,'4 4');
+  span(54,'Vacuum wavelength ('+unitW+')',a,d,centerW);
+  span(161,'Frequency ('+unitF+')',p,s,centerF);
+  metric=df===0?'0 Hz':nice(df,freq);
+  caption='The dots mark the selected center. Frequency decreases from left to right.'; 
+  if(!df)caption='Both edges coincide at the center.';
+  else if(fmt(a,n)===fmt(d,n)||fmt(p,n)===fmt(s,n))caption+=' Edge labels coincide at this precision. The widths are computed directly.';
+ }else if(key==='spectrum'){
+  let nm=v.wl*1e9,thz=v.f/1e12;
+  metric=nice(v.f,freq);
+  if(nm>=200 && nm<=2000){
+   const end=pointer?.end || (nm<=1200?1200:2000);
+   const ticks=end===1200?[200,400,600,800,1000,1200]:[200,500,1000,1500,2000];
+   axes(200,end,0,1600,W<385?[200,600,1000,...(end===2000?[2000]:[])]:ticks,[0,400,800,1200,1600],'Vacuum wavelength (nm)','Frequency (THz)');
+   out+='<defs><linearGradient id="vis"><stop stop-color="#733ae5"/><stop offset=".18" stop-color="#375cf2"/><stop offset=".32" stop-color="#00afe6"/><stop offset=".46" stop-color="#16c875"/><stop offset=".57" stop-color="#ffdf36"/><stop offset=".7" stop-color="#ff9020"/><stop offset=".86" stop-color="#f24c42"/><stop offset="1" stop-color="#ad1737"/></linearGradient></defs>';
+   out+='<rect x="'+X(380)+'" y="'+top+'" width="'+(X(750)-X(380))+'" height="'+(b-top)+'" fill="url(#vis)" opacity=".17"/><rect x="'+X(380)+'" y="'+top+'" width="'+(X(750)-X(380))+'" height="5" fill="url(#vis)"/>';
+   curve(x=>299792.458/x,200,end,false);
+   out+=line(X(nm),top,X(nm),b,blue,'4 3',1.4)+line(l,Y(thz),X(nm),Y(thz),blue,'4 3')+dot(nm,thz);
+   caption='Select a wavelength on the plot. The color band spans approximately 380–750 nm.';
+   drag=x=>(200+(end-200)*(x-l)/(r-l))*1e-9;
+  }else{
+   const [ux,sx]=quantity(v.wl,length),[uy,sy]=quantity(v.f,freq),a=v.wl/sx,d=v.f/sy;
+   axes(a/2,a*2,0,2*d,[a/2,a,2*a],[0,d,2*d],'Vacuum wavelength ('+ux+')','Frequency ('+uy+')');
+   curve(x=>d*a/x,a/2,2*a);out+=dot(a,d);
+   caption='The plot rescales around the selected wavelength outside the 200–2,000 nm window.';
+  }
+ }else if(key==='cavity'){
+  const [name,m]=quantity(v.width,freq),width=v.width/m,lim=Math.min(2.5,v.F/2)*width;
+  axes(-lim,lim,0,1.05,[-lim,0,lim],[0,.25,.5,.75,1],'Detuning ('+name+')','Normalized transmission');
+  curve(x=>1/(1+(sin(pi*(x/width)/v.F)/sin(pi/(2*v.F)))**2),-lim,lim);
+  out+=line(l,Y(.5),r,Y(.5),blue,'4 4')+line(X(-width/2),Y(.5),X(width/2),Y(.5),blue,'',2)+dot(-width/2,.5)+dot(width/2,.5);
+  metric=nice(v.width,freq)+' FWHM';
+  caption='The two markers indicate half maximum. The high-finesse estimate for loss is '+fmt(2*pi*1e6/v.F,6)+' ppm.';
+  if(v.F<100)caption='The markers indicate half maximum. At low finesse, use the exact Airy result instead of the high-finesse estimate.';
+ }else if(key==='beam'){
+  const [ux,m]=quantity(v.z,length),[uy,n]=quantity(v.w,length),z=v.z/m,w=v.w/n;
+  axes(-3*z,3*z,-3.3*w,3.3*w,[-3*z,-z,0,z,3*z],[-3*w,-w,0,w,3*w],'Axial position ('+ux+')','Transverse position ('+uy+')');
+  for(let sign of [1,-1])curve(x=>sign*w*Math.hypot(1,x/z),-3*z,3*z);
+  for(let sign of [1,-1])out+=line(X(sign*z),top,X(sign*z),b,blue,'4 4')+dot(sign*z,w*sqrt(2));
+  metric='2w₀ = '+nice(2*v.w,length);
+  caption=v.theta>.15?'Large divergence. The paraxial approximation may be inaccurate.':'At one Rayleigh range on either side of the waist, the beam radius is √2 times the waist radius.';
+ }else if(key==='trap'){
+  const {q,ax,ay}=v;
+  axes(0,1.1,-.6,1,[0,.25,.5,.75,1],[-.5,0,.5,1],'RF parameter |q|','DC parameter a');
+  const path=j=>trapMap.map(p=>X(p[0]).toFixed(2)+','+Y(p[j]).toFixed(2));
+  const low=path(1),high=path(2);
+  out+='<path d="M'+low.join('L')+'L'+high.slice().reverse().join('L')+'Z" fill="'+blue+'" opacity=".14"/>';
+  for(const edge of [low,high])out+='<path d="M'+edge.join('L')+'" stroke="'+blue+'" stroke-width="1.8" fill="none"/>';
+  const on=a=>q<=1.1&&a>=-.6&&a<=1;
+  if(q<=1.1)out+=line(X(q),top,X(q),b,blue,'3 4');
+  if(on(ay))out+='<rect x="'+(X(q)-7)+'" y="'+(Y(ay)-7)+'" width="14" height="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>';
+  if(on(ax))out+=dot(q,ax);
+  metric='|q| = '+fmt(q,5);
+  caption='The shaded band is stable for a single radial mode. The circle marks x and the square marks y. '+(on(ax)&&on(ay)?(ax===ay?'The two points coincide.':abs(Y(ax)-Y(ay))<14?'The two markers overlap at this scale.':''):'Some points are outside the plot.');
+  showTrap(v);
+ }else if(key==='ion'){
+  const [ux,m]=quantity(v.x0,length),a=v.x0/m;
+  axes(-3.5*a,3.5*a,0,1.05,[-3*a,-a,0,a,3*a],[0,.25,.5,.75,1],'Displacement ('+ux+')','Relative probability density');
+  curve(x=>exp(-.5*(x/a)**2),-3.5*a,3.5*a);
+  for(const sign of [-1,1])out+=line(X(sign*a),b,X(sign*a),Y(exp(-.5)),blue,'4 3')+dot(sign*a,exp(-.5));
+  metric='x₀ = '+nice(v.x0,length);caption='The markers show ±1 standard deviation. The projected recoil frequency is '+(v.eta===0?'0 Hz':nice(v.eta**2*v.f,freq))+'.';
+ }else{
+  const [unit,m]=quantity(v.pk,volt),a=v.pk/m;
+  axes(0,2,-1.13*a,1.13*a,[0,.5,1,1.5,2],[-a,0,a],'Time (cycles)','Voltage ('+unit+')');
+  curve(x=>a*sin(2*pi*x),0,2);
+  for(const sign of [-1,1])out+=line(l,Y(sign*a/sqrt(2)),r,Y(sign*a/sqrt(2)),blue,'4 4');
+  metric=nice(v.rms,volt)+' RMS';caption='Dashed lines mark ±RMS voltage. The load current is '+nice(v.rms/v.R,{A:1,mA:.001,'µA':1e-6,nA:1e-9})+' RMS.';
+ }
+ if(drag){
+  const convert=drag;drag=x=>convert(Math.max(l,Math.min(r,x)));
+ }
+ plot.classList.toggle('interactive',!!drag);plot.innerHTML=out;
+ $('metric').textContent=metric;$('caption').textContent=caption;
+}
+let pointer=null;
+function pick(ev){
+ if(!pointer||pointer.id!==ev.pointerId)return;
+ const bounds=plot.getBoundingClientRect();
+ let nm=pointer.solve((ev.clientX-bounds.left)*plot.viewBox.baseVal.width/bounds.width)*1e9;
+ change('wl',Math.round(nm)*1e-9);
+}
+plot.addEventListener('pointerdown',ev=>{
+ if(!drag||ev.button!==0)return;
+ pointer={id:ev.pointerId,solve:drag,end:Math.round(drag(Infinity)*1e9)};plot.setPointerCapture(ev.pointerId);pick(ev);
+});
+plot.addEventListener('pointermove',pick);
+plot.addEventListener('lostpointercapture',()=>{pointer=null;if(!invalid)draw(t.values(state.params))});
+window.addEventListener('hashchange',mount);
+window.addEventListener('resize',()=>{if(!invalid)draw(t.values(state.params))});
+mount();
+</script>
+</body>
+</html>
