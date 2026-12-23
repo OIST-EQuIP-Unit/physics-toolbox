@@ -344,7 +344,7 @@ const tools={
  trap:{
   tab:'Ion trap',title:'Linear Paul trap',group:'Drive & geometry',chart:'Radial stability',
   intro:'Enter electrode voltages to find a and q, or edit qₓ and aₓ to solve for the RF and radial DC voltages.',
-  start:{mass:40*u,Z:1,drive:30e6,V:125,U:0,end:5,radius:250e-6,z0:1e-3,g:1,kappa:.15},
+  start:{mass:40*u,Z:1,drive:20e6,V:100,U:0,end:100,radius:250e-6,z0:1e-3,g:1,kappa:.15},
   rows:[
    row('V','RF voltage V',{'V peak':1,'V p-p':.5,'V rms':sqrt(2)},'V peak','Between rod pairs'),
    row('U','Radial DC bias U',volt,'V','x pair minus y pair'),
